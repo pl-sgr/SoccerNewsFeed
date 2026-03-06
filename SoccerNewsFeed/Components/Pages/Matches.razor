@@ -1,0 +1,98 @@
+@page "/"
+@using SoccerNewsFeed.DTOs.FootballApi
+@using SoccerNewsFeed.Services
+@inject FootballApiService FootballApiService
+@rendermode InteractiveServer
+
+<div class="matches-wrapper">
+
+    <header class="matches-header">
+        <div class="header-accent"></div>
+        <h1>🏆 <span>Bundesliga</span></h1>
+        <p class="subtitle">Kommende Spiele</p>
+    </header>
+
+    @if (_isLoading)
+    {
+        <div class="loading">Lädt Spiele...</div>
+    }
+    else if (_errorMessage is not null)
+    {
+        <div class="error-banner">⚠️ @_errorMessage</div>
+    }
+    else if (!_matches.Any())
+    {
+        <div class="empty-state">Keine Spiele gefunden.</div>
+    }
+    else
+    {
+        <div class="matches-list">
+            @foreach (var match in _matches)
+            {
+                <article class="match-card">
+                    <div class="match-date">
+                        @match.UtcDate.ToLocalTime().ToString("dd.MM.yyyy · HH:mm")
+                    </div>
+                    <div class="match-teams">
+                        <span class="team home">@match.HomeTeam.Name</span>
+                        <div class="match-score">
+                            @if (match.Status == "FINISHED")
+                            {
+                                <span>@match.Score.FullTime.Home – @match.Score.FullTime.Away</span>
+                            }
+                            else
+                            {
+                                <span class="vs">VS</span>
+                            }
+                        </div>
+                        <span class="team away">@match.AwayTeam.Name</span>
+                    </div>
+                    <div class="match-status @GetStatusClass(match.Status)">
+                        @GetStatusText(match.Status)
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<MatchDto> _matches = [];
+    private bool _isLoading = true;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _matches = await FootballApiService.GetBundesligaMatchesAsync();
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Spiele konnten nicht geladen werden. Bitte versuche es später nochmal.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    // Status von Englisch → Deutsch übersetzen
+    private static string GetStatusText(string status) => status switch
+    {
+        "FINISHED"  => "Beendet",
+        "SCHEDULED" => "Geplant",
+        "LIVE"      => "LIVE",
+        "POSTPONED" => "Verschoben",
+        _           => status
+    };
+
+    private static string GetStatusClass(string status) => status switch
+    {
+        "FINISHED"  => "status-finished",
+        "SCHEDULED" => "status-scheduled",
+        "LIVE"      => "status-live",
+        _           => ""
+    };
+}

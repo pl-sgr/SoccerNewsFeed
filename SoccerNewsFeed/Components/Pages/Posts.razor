@@ -1,0 +1,106 @@
+@page "/posts"
+@using SoccerNewsFeed.DTO
+@using SoccerNewsFeed.Services
+@inject PostService PostService
+@rendermode InteractiveServer
+
+<div class="feed-wrapper">
+
+    <header class="feed-header">
+        <div class="header-accent"></div>
+        <h1>⚽ <span>Soccer</span> News Feed</h1>
+        <p class="subtitle">Aktuelle Nachrichten aus der Fußballwelt</p>
+    </header>
+
+    <div class="create-card">
+        <h3>+ Neuer Post</h3>
+        <input
+            class="input-field"
+            @bind="_newTitle"
+            @bind:event="oninput"
+            placeholder="Titel des Posts..."/>
+        <textarea
+            class="input-field textarea"
+            @bind="_newContent"
+            @bind:event="oninput"
+            placeholder="Was ist passiert?..."></textarea>
+        <button
+            class="btn-create @(IsFormValid ? "" : "btn-disabled")"
+            @onclick="CreatePost"
+            disabled="@(!IsFormValid)">
+            Veröffentlichen →
+        </button>
+    </div>
+
+    @if (_isLoading)
+    {
+        <div class="loading">Lädt...</div>
+    }
+    else if (!_posts.Any())
+    {
+        <div class="empty-state">
+            <p>Noch keine Posts vorhanden.</p>
+        </div>
+    }
+    else
+    {
+        <div class="posts-grid">
+            @foreach (var post in _posts)
+            {
+                <article class="post-card">
+                    <div class="post-number">#@post.Id</div>
+                    <h2 class="post-title">@post.Title</h2>
+                    <p class="post-content">@post.Content</p>
+                    <div class="post-meta">
+                        <span>@post.DateCreated.ToString("dd.MM.yyyy · HH:mm")</span>
+                        @if (post.DateModified.HasValue)
+                        {
+                            <span class="modified">bearbeitet</span>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<PostDto> _posts = [];
+    private string _newTitle = string.Empty;
+    private string _newContent = string.Empty;
+    private bool _isLoading = true;
+    private string? _errorMessage = string.Empty;
+
+    private bool IsFormValid =>
+        !string.IsNullOrWhiteSpace(_newTitle) &&
+        !string.IsNullOrWhiteSpace(_newContent);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _posts = await PostService.GetAllPostsAsync();
+        _isLoading = false;
+    }
+
+    private async Task CreatePost()
+    {
+        if (!IsFormValid) return;
+
+        try
+        {
+            var post = await PostService.CreatePostAsync(_newTitle, _newContent);
+            _posts.Insert(0, post);
+            _newTitle = string.Empty;
+            _newContent = string.Empty;
+        }
+        catch(Exception)
+        {
+            _errorMessage = "Post konnte nicht erstellt werden. Bitte versuche es nochmal.";
+        }
+        
+
+
+    }
+
+}
+

@@ -1,4 +1,4 @@
-// DTOs/FootballApi/MatchDto.cs
+
 using System.Text.Json.Serialization;
 
 namespace SoccerNewsFeed.DTOs.FootballApi;

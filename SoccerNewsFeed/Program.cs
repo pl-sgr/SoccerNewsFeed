@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SoccerNewsFeed.Components;
 using SoccerNewsFeed.Data;
+using SoccerNewsFeed.Service;
 using SoccerNewsFeed.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,7 +13,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<PostService>();
+builder.Services.AddScoped<IPostService, PostService>();
 
 
 builder.Services.AddHttpClient("FootballApi", client =>
@@ -21,7 +22,7 @@ builder.Services.AddHttpClient("FootballApi", client =>
     client.DefaultRequestHeaders.Add("X-Auth-Token",
         builder.Configuration["FootballApi:ApiKey"]);
 });
-builder.Services.AddScoped<FootballApiService>(); // ← NEU
+builder.Services.AddScoped<FootballApiService>(); 
 
 var app = builder.Build();
 

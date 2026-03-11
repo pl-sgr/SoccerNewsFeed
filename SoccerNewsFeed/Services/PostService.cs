@@ -3,10 +3,11 @@ using SoccerNewsFeed.Data;
 using SoccerNewsFeed.DTO;
 using SoccerNewsFeed.DTO;
 using SoccerNewsFeed.Models;
+using SoccerNewsFeed.Service;
 
 namespace SoccerNewsFeed.Services;
 
-public class PostService(AppDbContext db)
+public class PostService(AppDbContext db) : IPostService
 {
     public async Task<PostDto> CreatePostAsync(string title, string content)
     {

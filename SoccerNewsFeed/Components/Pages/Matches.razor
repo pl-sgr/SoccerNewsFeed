@@ -10,6 +10,12 @@
         <div class="header-accent"></div>
         <h1>🏆 <span>Bundesliga</span></h1>
         <p class="subtitle">Kommende Spiele</p>
+        
+        <input
+            class="input-field"
+            @bind="_searchQuery"
+            @bind:event="oninput"
+            placeholder="Team suchen... (z.B. Bayern)"/>
     </header>
 
     @if (_isLoading)
@@ -27,7 +33,7 @@
     else
     {
         <div class="matches-list">
-            @foreach (var match in _matches)
+            @foreach (var match in FilteredMatches)
             {
                 <article class="match-card">
                     <div class="match-date">
@@ -61,6 +67,13 @@
     private List<MatchDto> _matches = [];
     private bool _isLoading = true;
     private string? _errorMessage;
+    private string _searchQuery = String.Empty;
+    
+    
+    private IEnumerable<MatchDto> FilteredMatches => _matches
+        .Where(m =>
+            m.HomeTeam.Name.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+            m.AwayTeam.Name.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase));
 
     protected override async Task OnInitializedAsync()
     {
@@ -78,7 +91,7 @@
         }
     }
 
-    // Status von Englisch → Deutsch übersetzen
+   
     private static string GetStatusText(string status) => status switch
     {
         "FINISHED"  => "Beendet",

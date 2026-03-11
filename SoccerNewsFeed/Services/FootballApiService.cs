@@ -20,8 +20,8 @@ public class FootballApiService(IHttpClientFactory httpClientFactory)
         var client = httpClientFactory.CreateClient("FootballApi");
         var response = await client.GetAsync($"competitions/{BundesligaId}/matches?status=SCHEDULED");
         response.EnsureSuccessStatusCode();
-        var json = await response.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<MatchesResponseDto>(json, JsonOptions);
+        var stream = await response.Content.ReadAsStreamAsync();
+        var result = await JsonSerializer.DeserializeAsync<MatchesResponseDto>(stream, JsonOptions);
         return result?.Matches ?? [];
 
     }

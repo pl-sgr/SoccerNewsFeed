@@ -5,6 +5,6 @@ namespace SoccerNewsFeed.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public DbSet<Player> Players => Set<Player>();
-    public DbSet<Post> Posts => Set<Post>();
+    public DbSet<Player> Players { get; set; }
+    public DbSet<Post> Posts { get; set; }
 }

@@ -37,9 +37,11 @@
                     <div class="text-muted small mb-2">
                         @match.UtcDate.ToLocalTime().ToString("dd.MM.yyyy · HH:mm")
                     </div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold text-end w-100">@match.HomeTeam.Name</span>
-                        <div class="px-3 text-center fw-bold">
+                    <div class="row align-items-center text-center">
+                        <div class="col text-end fw-semibold">
+                            @match.HomeTeam.Name
+                        </div>
+                        <div class="col-2 fw-bold">
                             @if (match.Status == "FINISHED")
                             {
                                 <span>@match.Score.FullTime.Home – @match.Score.FullTime.Away</span>
@@ -49,9 +51,11 @@
                                 <span class="text-muted">VS</span>
                             }
                         </div>
-                        <span class="fw-semibold w-100">@match.AwayTeam.Name</span>
+                        <div class="col text-start fw-semibold">
+                            @match.AwayTeam.Name
+                        </div>
                     </div>
-                    <div class="mt-2">
+                    <div class="text-center mt-2">
                         <span class="badge @GetStatusClass(match.Status)">
                             @GetStatusText(match.Status)
                         </span>

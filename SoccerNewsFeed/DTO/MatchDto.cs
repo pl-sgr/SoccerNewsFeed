@@ -1,21 +1,30 @@
-
 using System.Text.Json.Serialization;
 
 namespace SoccerNewsFeed.DTOs.FootballApi;
 
-public abstract record MatchDto(
-    int Id,
-    DateTimeOffset UtcDate,
-    string Status,
-    TeamDto HomeTeam,
-    TeamDto AwayTeam,
-    ScoreDto Score
+public record MatchDto(
+    [property: JsonPropertyName("id")] int Id,
+    [property: JsonPropertyName("utcDate")] DateTimeOffset UtcDate,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("homeTeam")] TeamDto HomeTeam,
+    [property: JsonPropertyName("awayTeam")] TeamDto AwayTeam,
+    [property: JsonPropertyName("score")] ScoreDto Score
 );
 
-public abstract record TeamDto(int Id, string Name);
+public record TeamDto(
+    [property: JsonPropertyName("id")] int Id,
+    [property: JsonPropertyName("name")] string Name
+);
 
-public abstract record ScoreDto(FullTimeDto FullTime);
+public record ScoreDto(
+    [property: JsonPropertyName("fullTime")] FullTimeDto FullTime
+);
 
-public abstract record FullTimeDto(int? Home, int? Away);
+public record FullTimeDto(
+    [property: JsonPropertyName("home")] int? Home,
+    [property: JsonPropertyName("away")] int? Away
+);
 
-public record MatchesResponseDto(List<MatchDto> Matches);
+public record MatchesResponseDto(
+    [property: JsonPropertyName("matches")] List<MatchDto> Matches
+);

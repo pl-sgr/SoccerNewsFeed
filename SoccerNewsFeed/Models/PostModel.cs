@@ -10,5 +10,5 @@ public class Post
     [StringLength(100), Required] public required string Title { get; init; }
     [StringLength(300), Required] public required string Content { get; init; }
     public DateTimeOffset DateCreated { get; init; }
-    public DateTimeOffset? DateModified { get; init; }
+    public DateTime? DateModified { get; init; }
 }
